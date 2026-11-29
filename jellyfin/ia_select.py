@@ -3,6 +3,8 @@ import json,re,sys,glob
 docs=[]
 for f in sorted(glob.glob(sys.argv[1]+'/s*.json')): docs+=json.load(open(f))['response']['docs']
 BAD=re.compile(r'\b(sex|nude|nudist|erotic|porn|stag|burlesque|striptease|bible|jesus|christ|gospel|church|god|faith|religio|sermon|catholic|evangel|propaganda|nazi|hitler|trailer|compilation|child bride|birth of a nation|maniac|marihuana|marijuana|reefer|cocaine|narcotic|exploitation)\b',re.I)
+# Not English: foreign dialogue or foreign-language title cards (checked by hand).
+NONENG=re.compile(r'gelschlagen|breaking with old ideas|potyomkin|potemkin|h.xan|^napoleon$|fukkatsu',re.I)
 def s(x): return ' '.join(x) if isinstance(x,list) else (x or '')
 out=[];seen=set()
 for d in docs:
@@ -13,6 +15,7 @@ for d in docs:
     if not pd or not y: continue
     if lang and not re.search(r'eng|en\b|english',lang): continue
     if BAD.search(t+' '+s(d.get('subject'))): continue
+    if NONENG.search(t) or (lang and re.search(r'subtit|japanese|cantonese|spanish|french|danish',lang)): continue
     key=re.sub(r'[^a-z0-9]','',t.lower())+str(y)
     if key in seen: continue
     seen.add(key); out.append({'id':d['identifier'],'title':t,'year':y})
